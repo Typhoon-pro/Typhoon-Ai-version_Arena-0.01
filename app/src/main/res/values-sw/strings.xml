@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Typhoon</string>
+    <string name="app_tagline">Msaidizi wako mtulivu na mwenye uwezo</string>
+    <string name="nav_chat">Mazungumzo</string>
+    <string name="nav_voice">Sauti</string>
+    <string name="nav_vision">Kuona</string>
+    <string name="nav_memory">Kumbukumbu</string>
+    <string name="nav_settings">Mipangilio</string>
+    <string name="chat_hint">Uliza Typhoon chochote…</string>
+    <string name="chat_send">Tuma</string>
+    <string name="chat_empty_title">Typhoon inasikiliza</string>
+    <string name="voice_idle">Gusa kipande na uongee</string>
+    <string name="voice_listening">Inasikiliza…</string>
+    <string name="voice_thinking">Inafikiri…</string>
+    <string name="voice_speaking">Inazungumza…</string>
+    <string name="settings_title">Mipangilio</string>
+    <string name="permission_denied">Ruhusa imekataliwa. Unaweza kuiwezesha baadaye kwenye Mipangilio.</string>
+    <string name="confirm_send">Thibitisha</string>
+    <string name="confirm_cancel">Ghairi</string>
+    <string name="common_cancel">Ghairi</string>
+    <string name="common_ok">Sawa</string>
+    <string name="common_error">Kuna hitilafu</string>
+</resources>

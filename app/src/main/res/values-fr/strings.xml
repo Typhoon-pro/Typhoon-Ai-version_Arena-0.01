@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Typhoon</string>
+    <string name="nav_chat">Discussion</string>
+    <string name="nav_voice">Voix</string>
+    <string name="nav_vision">Vision</string>
+    <string name="nav_memory">Mémoire</string>
+    <string name="nav_settings">Réglages</string>
+    <string name="chat_empty_title">Typhoon vous écoute</string>
+    <string name="voice_listening">Écoute…</string>
+    <string name="voice_thinking">Réflexion…</string>
+    <string name="voice_speaking">Parle…</string>
+    <string name="settings_title">Réglages</string>
+    <string name="confirm_send">Confirmer</string>
+    <string name="confirm_cancel">Annuler</string>
+    <string name="common_error">Une erreur est survenue</string>
+</resources>

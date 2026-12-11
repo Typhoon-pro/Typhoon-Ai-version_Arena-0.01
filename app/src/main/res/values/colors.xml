@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Typhoon palette: deep storm-blue, electric cyan, warm amber accents -->
+    <color name="storm_900">#FF050A14</color>
+    <color name="storm_800">#FF0A1322</color>
+    <color name="storm_700">#FF101C31</color>
+    <color name="cyclone_400">#FF3BD9FF</color>
+    <color name="cyclone_500">#FF12B5E5</color>
+    <color name="amber_400">#FFFFC46B</color>
+    <color name="mist_100">#FFE8F4FF</color>
+    <color name="ink_100">#FF0B1220</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="transparent">#00000000</color>
+</resources>

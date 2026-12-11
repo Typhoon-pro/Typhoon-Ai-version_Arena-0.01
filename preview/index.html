@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Typhoon — interactive UI preview</title>
+<style>
+  :root {
+    --storm-950:#03070f; --storm-900:#050a14; --storm-850:#070e1b;
+    --storm-800:#0a1322; --storm-700:#101c31; --storm-600:#17263f;
+    --cyclone-300:#6fe0ff; --cyclone-400:#3bd9ff; --cyclone-500:#12b5e5;
+    --amber-400:#ffc46b; --mist-100:#e8f4ff; --mist-300:#a9bed6; --mist-500:#6e8399;
+    --violet:#b9a2ff; --success:#5be3b0; --error:#ff7a85;
+    --glass: rgba(255,255,255,.07); --glass-strong: rgba(255,255,255,.11);
+    --stroke: rgba(255,255,255,.13);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; }
+  body {
+    background: radial-gradient(1200px 800px at 50% -10%, #0c1a2e 0%, var(--storm-900) 55%, var(--storm-950) 100%);
+    color: var(--mist-100);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display:flex; align-items:center; justify-content:center; min-height:100dvh; padding: 18px;
+  }
+  .stage { display:flex; gap:34px; align-items:center; flex-wrap:wrap; justify-content:center; }
+
+  /* ---------------- phone ---------------- */
+  .phone {
+    width: 390px; height: 800px; border-radius: 46px; position: relative;
+    background: linear-gradient(180deg, #070e1b, #050a14);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 50px 100px -30px rgba(0,0,0,.9), 0 0 0 10px #0a0d13, 0 0 90px -20px rgba(59,217,255,.25);
+    overflow: hidden; display:flex; flex-direction:column;
+  }
+  .notch {
+    position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    width:108px; height:26px; border-radius:16px; background:#000; z-index:40;
+  }
+  .screen { flex:1; display:flex; flex-direction:column; overflow:hidden; padding-top:44px; position:relative; }
+
+  /* header */
+  .topbar { display:flex; align-items:center; gap:12px; padding: 10px 20px 12px; }
+  .logo { width:38px;height:38px;border-radius:12px; display:grid;place-items:center;
+    background: linear-gradient(135deg, rgba(59,217,255,.28), rgba(185,162,255,.16));
+    border:1px solid rgba(59,217,255,.28); }
+  .logo i { width:12px;height:12px;border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, var(--amber-400), var(--cyclone-400) 65%);
+    box-shadow: 0 0 12px rgba(59,217,255,.8); display:block; }
+  .titles { flex:1 }
+  .titles b { display:block; font-size:16px; font-weight:600; letter-spacing:.2px }
+  .pill { display:inline-flex; align-items:center; gap:6px; margin-top:5px; padding:3px 9px;
+    border-radius:99px; font-size:10.5px; font-weight:600; letter-spacing:.3px;
+    background: rgba(59,217,255,.12); border:1px solid rgba(59,217,255,.28); color: var(--cyclone-300) }
+  .pill .dot { width:6px;height:6px;border-radius:50%;background:var(--cyclone-400); }
+  .pill.amber { background: rgba(255,196,107,.12); border-color: rgba(255,196,107,.3); color: var(--amber-400) }
+  .pill.amber .dot { background: var(--amber-400) }
+  .iconbtn { width:36px;height:36px;border-radius:12px; display:grid;place-items:center;
+    background: var(--glass); border:1px solid var(--stroke); color: var(--mist-300); cursor:pointer;
+    font-size:20px; line-height:1; transition: .18s }
+  .iconbtn:hover { background: var(--glass-strong); color: var(--mist-100) }
+
+  /* views */
+  .view { flex:1; display:none; flex-direction:column; overflow:hidden; min-height:0 }
+  .view.active { display:flex; animation: fade .28s ease }
+  @keyframes fade { from { opacity:0; transform: translateY(6px) } to { opacity:1; transform:none } }
+
+  /* chat */
+  .messages { flex:1; overflow-y:auto; padding: 8px 16px 12px; display:flex; flex-direction:column; gap:14px; scrollbar-width:none }
+  .messages::-webkit-scrollbar { display:none }
+  .empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding: 0 28px; text-align:center }
+  .empty h2 { margin: 6px 0 0; font-size:21px; font-weight:600; letter-spacing:-.2px }
+  .empty p { margin:0; font-size:13.5px; line-height:1.55; color: var(--mist-300); max-width: 300px }
+  .sugg { width:100%; text-align:left; margin-top:4px; padding:14px 16px; border-radius:16px; cursor:pointer;
+    background: linear-gradient(120deg, var(--glass), rgba(255,255,255,.03));
+    border:1px solid var(--stroke); color: var(--mist-100); font-size:13px; transition:.18s }
+  .sugg:hover { border-color: rgba(59,217,255,.4); transform: translateY(-1px) }
+  .sugglist { width:100%; display:flex; flex-direction:column; gap:9px; margin-top:16px }
+
+  .row { display:flex; gap:10px; align-items:flex-start }
+  .row.user { justify-content:flex-end }
+  .avatar { width:26px;height:26px;border-radius:9px; margin-top:4px; flex:none;
+    background: linear-gradient(135deg, rgba(59,217,255,.35), rgba(185,162,255,.22));
+    display:grid; place-items:center; border:1px solid rgba(59,217,255,.25) }
+  .avatar i { width:8px;height:8px;border-radius:50%; background: var(--amber-400); box-shadow:0 0 8px rgba(255,196,107,.9) }
+  .bubblewrap { max-width: 300px; display:flex; flex-direction:column; gap:4px }
+  .bubble { padding: 12px 16px; font-size:14px; line-height:1.5; border:1px solid var(--stroke);
+    background: linear-gradient(120deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+    border-radius: 6px 22px 22px 22px; white-space:pre-wrap }
+  .row.user .bubble { border-radius: 22px 22px 6px 22px;
+    background: linear-gradient(120deg, rgba(59,217,255,.22), rgba(59,217,255,.09));
+    border-color: rgba(59,217,255,.28) }
+  .meta { font-size:10.5px; color: var(--mist-500); padding: 0 6px }
+  .meta em { color: rgba(59,217,255,.85); font-style:normal }
+  .typing { display:flex; gap:5px; padding: 14px 16px; border-radius:18px; background: rgba(255,255,255,.06);
+    border:1px solid var(--stroke); width: max-content }
+  .typing span { width:6px;height:6px;border-radius:50%; background: var(--cyclone-400); animation: blink 1.1s infinite }
+  .typing span:nth-child(2){ animation-delay:.18s } .typing span:nth-child(3){ animation-delay:.36s }
+  @keyframes blink { 0%,100%{opacity:.25} 50%{opacity:1} }
+
+  /* composer */
+  .composer { display:flex; gap:10px; align-items:flex-end; padding: 10px 16px 16px;
+    background: linear-gradient(180deg, transparent, rgba(5,10,20,.92) 40%) }
+  .field { flex:1; min-height:48px; display:flex; align-items:center; padding: 0 18px; border-radius:26px;
+    background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14) }
+  .field input { flex:1; background:none; border:0; outline:0; color: var(--mist-100); font: inherit; font-size:14px }
+  .field input::placeholder { color: rgba(169,190,214,.6) }
+  .send, .mic { width:48px;height:48px;border-radius:50%; flex:none; display:grid;place-items:center; cursor:pointer; border:0;
+    color:#04121a; font-size:19px; transition:.18s }
+  .send { background: linear-gradient(135deg, var(--cyclone-400), var(--violet)) }
+  .send:hover, .mic:hover { transform: scale(1.05) }
+  .mic { background: rgba(255,255,255,.10); border:1px solid rgba(59,217,255,.35); color: var(--cyclone-300) }
+
+  /* nav */
+  .nav { display:flex; justify-content:space-around; align-items:center; margin: 0 12px 14px; padding: 8px 4px;
+    border-radius:26px; background: rgba(255,255,255,.05); border:1px solid var(--stroke) }
+  .nav button { background:none;border:0;cursor:pointer; color: var(--mist-500); display:flex; flex-direction:column;
+    align-items:center; gap:3px; font-size:10px; font-weight:600; letter-spacing:.3px; padding: 6px 12px;
+    border-radius:16px; transition:.18s; font-family:inherit }
+  .nav button svg { width:21px;height:21px; stroke: currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+  .nav button.on { color: var(--cyclone-300); background: rgba(59,217,255,.12) }
+
+  /* voice view */
+  .voice { flex:1; display:flex; flex-direction:column; align-items:center; padding: 6px 24px 18px; text-align:center }
+  .voicehead { width:100%; display:flex; align-items:center; justify-content:space-between; margin-bottom: 6px }
+  .orbwrap { flex:1; display:grid; place-items:center; position:relative; width:100% }
+  canvas#orb { width: 260px; height: 260px; cursor:pointer; border-radius:50%; }
+  .wave { width:100%; height:64px; display:block }
+  .transcript { min-height: 74px; width:100%; display:flex; flex-direction:column; gap:10px; justify-content:center }
+  .transcript .live { font-size:15px; color: var(--mist-100); font-weight:500 }
+  .transcript .reply { font-size:13.5px; line-height:1.55; color: var(--mist-300); padding:14px 16px;
+    border-radius:18px; background: var(--glass); border:1px solid var(--stroke); text-align:left }
+  .hintline { font-size:11.5px; color: var(--mist-500); margin-top: 10px; letter-spacing:.2px }
+  .voicebtns { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; justify-content:center }
+  .chip { padding: 9px 15px; border-radius:99px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;
+    background: rgba(255,255,255,.07); border:1px solid var(--stroke); color: var(--mist-300); transition:.18s }
+  .chip:hover { color: var(--mist-100); border-color: rgba(59,217,255,.4) }
+  .chip.sel { background: rgba(59,217,255,.15); border-color: rgba(59,217,255,.5); color: var(--cyclone-300) }
+
+  /* generic panels */
+  .page { flex:1; overflow-y:auto; padding: 4px 20px 24px; scrollbar-width:none }
+  .page::-webkit-scrollbar{ display:none }
+  .page h1 { font-size:21px; font-weight:600; margin: 2px 0 4px; letter-spacing:-.2px }
+  .page .sub { font-size:12px; color: var(--mist-300); line-height:1.5; margin-bottom: 16px }
+  .section { font-size:10.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color: var(--mist-500); margin: 18px 0 8px 6px }
+  .card { background: linear-gradient(120deg, var(--glass), rgba(255,255,255,.03)); border:1px solid var(--stroke);
+    border-radius: 22px; padding: 6px 14px; margin-bottom: 10px }
+  .setting { display:flex; align-items:center; gap:13px; padding: 11px 2px }
+  .setting + .setting { border-top: 1px solid rgba(255,255,255,.05) }
+  .sicon { width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;
+    background: rgba(59,217,255,.12); color: var(--cyclone-300); font-size:17px }
+  .sicon.amber { background: rgba(255,196,107,.12); color: var(--amber-400) }
+  .sicon.violet { background: rgba(185,162,255,.12); color: var(--violet) }
+  .stext { flex:1; min-width:0 }
+  .stext b { display:block; font-size:13.5px; font-weight:500; color: var(--mist-100) }
+  .stext small { display:block; font-size:11px; color: var(--mist-300); margin-top:2px; line-height:1.4 }
+  .toggle { width:42px; height:24px; border-radius:99px; flex:none; position:relative; cursor:pointer;
+    background: var(--storm-600); border:1px solid var(--stroke); transition:.2s }
+  .toggle.on { background: rgba(59,217,255,.55); border-color: rgba(59,217,255,.7) }
+  .toggle i { position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%;
+    background:#dbe9f6; transition:.2s; display:block }
+  .toggle.on i { left: 20px; background:#04121a }
+  .fact { display:flex; gap:10px; align-items:flex-start; padding: 12px 2px }
+  .fact + .fact { border-top:1px solid rgba(255,255,255,.05) }
+  .fact p { margin:0; font-size:13px; line-height:1.5; flex:1 }
+  .tag { display:inline-block; font-size:9.5px; font-weight:600; letter-spacing:.3px; color: var(--mist-300);
+    background: rgba(255,255,255,.07); border-radius:99px; padding:2px 7px; margin-top:5px }
+  .ghostbtn { font-size:11px; font-weight:600; color: var(--mist-300); background: rgba(255,255,255,.07);
+    border:1px solid var(--stroke); border-radius:99px; padding: 5px 11px; cursor:pointer; font-family:inherit; flex:none }
+  .ghostbtn:hover { color: var(--error); border-color: rgba(255,122,133,.4) }
+  .vision-actions { display:flex; gap:8px; margin-top: 12px; flex-wrap:wrap }
+
+  /* side panel */
+  .side { width: 330px; max-width: 92vw }
+  .side h3 { font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color: var(--mist-500); margin: 0 0 12px }
+  .side .brandline { font-size:30px; font-weight:300; letter-spacing:-1px; margin-bottom:6px }
+  .side .brandline b { font-weight:600; color: var(--cyclone-300) }
+  .side p { font-size:13px; line-height:1.65; color: var(--mist-300); margin: 0 0 12px }
+  .side ul { margin:0 0 18px; padding-left: 18px; font-size:13px; line-height:1.7; color: var(--mist-300) }
+  .side li::marker { color: var(--cyclone-400) }
+  .kbd { font-size:11px; background: rgba(255,255,255,.08); border:1px solid var(--stroke);
+    border-radius:6px; padding: 1px 6px; font-family: ui-monospace, monospace; color: var(--mist-100) }
+  @media (max-width: 760px) { .side { display:none } .phone { width: 100%; max-width: 400px; height: 86dvh } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+
+      <!-- ============== CHAT ============== -->
+      <section class="view active" id="view-chat">
+        <div class="topbar">
+          <div class="logo"><i></i></div>
+          <div class="titles"><b>Typhoon</b><span class="pill" id="enginePill"><span class="dot"></span>On-device</span></div>
+          <button class="iconbtn" title="New conversation" onclick="resetChat()">+</button>
+        </div>
+        <div class="messages" id="messages">
+          <div class="empty" id="emptyState">
+            <canvas id="orbMini" width="340" height="340" style="width:170px;height:170px"></canvas>
+            <h2>Typhoon is listening</h2>
+            <p>Ask me anything — or tap the orb and just talk. I run on-device first, and only reach the cloud when you allow it.</p>
+            <div class="sugglist">
+              <button class="sugg" data-q="What's the weather in Kisumu?">What's the weather in Kisumu?</button>
+              <button class="sugg" data-q="Set a timer for 10 minutes">Set a timer for 10 minutes</button>
+              <button class="sugg" data-q="Convert 5 km to miles">Convert 5 km to miles</button>
+            </div>
+          </div>
+        </div>
+        <div class="composer">
+          <div class="field"><input id="chatInput" placeholder="Ask Typhoon anything…" autocomplete="off" /></div>
+          <button class="mic" id="chatMic" title="Voice">🎙</button>
+        </div>
+      </section>
+
+      <!-- ============== VOICE ============== -->
+      <section class="view" id="view-voice">
+        <div class="voice">
+          <div class="voicehead">
+            <h1 style="font-size:21px;font-weight:600;margin:0">Voice</h1>
+            <span class="pill" id="voicePill"><span class="dot"></span>Ready</span>
+          </div>
+          <div class="orbwrap"><canvas id="orb" width="520" height="520"></canvas></div>
+          <canvas class="wave" id="wave" width="680" height="128"></canvas>
+          <div class="transcript" id="transcript"></div>
+          <div class="hintline" id="voiceHint">Tap the orb and speak</div>
+          <div class="voicebtns">
+            <button class="chip sel" id="speakBtn">Speak</button>
+            <button class="chip" id="autoBtn">Auto-listen on</button>
+            <button class="chip" onclick="go('chat')">Type instead</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== VISION ============== -->
+      <section class="view" id="view-vision">
+        <div class="page">
+          <h1>Vision</h1>
+          <div class="sub">Scanning and text recognition happen on your device.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="chip sel" data-vmode="code">QR / barcode</button>
+            <button class="chip" data-vmode="text">Read text</button>
+            <button class="chip" data-vmode="doc">Documents</button>
+          </div>
+          <div class="section" style="margin-top:22px">Actions</div>
+          <div class="card" style="padding:18px 16px">
+            <div class="setting" style="padding:0">
+              <div class="sicon" id="visionIcon">▦</div>
+              <div class="stext">
+                <b id="visionTitle">Scan a code</b>
+                <small id="visionBody">Open the camera for a live scan, or pick an image from your gallery.</small>
+              </div>
+            </div>
+            <div class="vision-actions">
+              <button class="chip sel" onclick="fakeScan()">Open camera</button>
+              <button class="chip" onclick="fakeScan()">Choose image</button>
+            </div>
+          </div>
+          <div id="visionResult"></div>
+        </div>
+      </section>
+
+      <!-- ============== MEMORY ============== -->
+      <section class="view" id="view-memory">
+        <div class="page">
+          <h1>Memory</h1>
+          <div class="sub">Everything here was saved with your permission, and you can erase any of it.</div>
+          <div class="card">
+            <div class="setting">
+              <div class="sicon">🧠</div>
+              <div class="stext"><b>Long-term memory</b><small id="memSub">On — Typhoon remembers preferences you state</small></div>
+              <div class="toggle on" id="memToggle" onclick="toggleMemory(this)"><i></i></div>
+            </div>
+          </div>
+          <div class="section">Saved facts</div>
+          <div class="card" id="factsCard">
+            <div class="fact">
+              <div style="flex:1">
+                <p>Prefers metric units and 24-hour time.</p>
+                <span class="tag">preference</span> <span class="tag">you asked</span>
+              </div>
+              <button class="ghostbtn" onclick="this.closest('.fact').remove()">Forget</button>
+            </div>
+            <div class="fact">
+              <div style="flex:1">
+                <p>Lives in Kisumu, Kenya.</p>
+                <span class="tag">profile</span> <span class="tag">you asked</span>
+              </div>
+              <button class="ghostbtn" onclick="this.closest('.fact').remove()">Forget</button>
+            </div>
+            <div class="fact">
+              <div style="flex:1">
+                <p>Daily stand-up at 9:30 am on weekdays.</p>
+                <span class="tag">routine</span> <span class="tag">you asked</span>
+              </div>
+              <button class="ghostbtn" onclick="this.closest('.fact').remove()">Forget</button>
+            </div>
+          </div>
+          <div class="section">Recent sensitive actions</div>
+          <div class="card" style="padding:14px 16px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0">
+              <span style="color:var(--cyclone-300);font-weight:600">call.placed</span>
+              <span style="color:var(--mist-500)">11 Dec, 13:42</span>
+            </div>
+            <div style="font-size:11px;color:var(--mist-300);margin-bottom:8px">‹number›</div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0">
+              <span style="color:var(--cyclone-300);font-weight:600">consent.granted</span>
+              <span style="color:var(--mist-500)">11 Dec, 09:05</span>
+            </div>
+            <div style="font-size:11px;color:var(--mist-300)">calendar</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== SETTINGS ============== -->
+      <section class="view" id="view-settings">
+        <div class="page">
+          <h1>Settings</h1>
+          <div class="sub">Version 1.0.0 · everything stays on this device unless you say otherwise</div>
+
+          <div class="section">AI engine</div>
+          <div class="card">
+            <div class="setting">
+              <div class="sicon">☁</div>
+              <div class="stext"><b>Cloud model</b><small>Gemini · key stored in Android Keystore</small></div>
+              <span class="pill"><span class="dot"></span>Set</span>
+            </div>
+            <div class="setting">
+              <div class="sicon violet">⏻</div>
+              <div class="stext"><b>Offline only</b><small>Never contact a cloud service</small></div>
+              <div class="toggle" onclick="this.classList.toggle('on')"><i></i></div>
+            </div>
+            <div class="setting">
+              <div class="sicon amber">🔊</div>
+              <div class="stext"><b>Speak replies aloud</b><small>Use text-to-speech for answers</small></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><i></i></div>
+            </div>
+          </div>
+
+          <div class="section">What Typhoon may do</div>
+          <div class="card">
+            <div class="setting">
+              <div class="sicon">☁</div>
+              <div class="stext"><b>Cloud AI processing</b><small>Send conversation text to the configured provider</small></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><i></i></div>
+            </div>
+            <div class="setting">
+              <div class="sicon">🧠</div>
+              <div class="stext"><b>Remember preferences</b><small>Save notes you explicitly ask Typhoon to keep</small></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><i></i></div>
+            </div>
+            <div class="setting">
+              <div class="sicon">📞</div>
+              <div class="stext"><b>Place phone calls</b><small>Always shows a confirmation before dialling</small></div>
+              <div class="toggle" onclick="this.classList.toggle('on')"><i></i></div>
+            </div>
+            <div class="setting">
+              <div class="sicon">✉</div>
+              <div class="stext"><b>Send SMS messages</b><small>Shows recipient and message before sending</small></div>
+              <div class="toggle" onclick="this.classList.toggle('on')"><i></i></div>
+            </div>
+            <div class="setting">
+              <div class="sicon amber">🎙</div>
+              <div class="stext"><b>Wake word in background</b><small>“Hey Typhoon” — off by default</small></div>
+              <div class="toggle" onclick="this.classList.toggle('on')"><i></i></div>
+            </div>
+          </div>
+
+          <div class="section">Appearance</div>
+          <div class="card">
+            <div class="setting" style="flex-wrap:wrap;gap:8px">
+              <div class="sicon violet">🎨</div>
+              <div class="stext"><b>Theme</b><small>Dark · Light · Auto</small></div>
+            </div>
+            <div style="display:flex;gap:8px;padding: 0 2px 12px">
+              <button class="chip sel">Dark</button><button class="chip">Light</button><button class="chip">Auto</button>
+            </div>
+          </div>
+
+          <div class="section">Safety</div>
+          <div class="card">
+            <div class="setting">
+              <div class="sicon">🔒</div>
+              <div class="stext"><b>App lock</b><small>Biometric or PIN before opening Typhoon</small></div>
+              <div class="toggle" onclick="this.classList.toggle('on')"><i></i></div>
+            </div>
+            <div class="setting">
+              <div class="sicon" style="background:rgba(255,122,133,.12);color:var(--error)">🗑</div>
+              <div class="stext"><b>Erase conversations &amp; history</b><small>Removes every chat and the audit log</small></div>
+              <button class="ghostbtn">Erase</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== NAV ============== -->
+      <nav class="nav">
+        <button class="on" data-go="chat" onclick="go('chat')">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
+          Chat
+        </button>
+        <button data-go="voice" onclick="go('voice')">
+          <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v4"/></svg>
+          Voice
+        </button>
+        <button data-go="vision" onclick="go('vision')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          Vision
+        </button>
+        <button data-go="memory" onclick="go('memory')">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+          Memory
+        </button>
+        <button data-go="settings" onclick="go('settings')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.5l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>
+          Settings
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ============== SIDE NOTES ============== -->
+  <aside class="side">
+    <h3>Live preview</h3>
+    <div class="brandline">Typhoon<b>.</b></div>
+    <p>An interactive sketch of the real Compose UI in this repository. Same palette, same
+       layout rules, same copy. The Android app in <span class="kbd">app/</span> is the source of truth —
+       this page exists so you can feel the design without a device.</p>
+    <ul>
+      <li>Ask <em>“set a timer for 10 minutes”</em> or <em>“convert 5 km to miles”</em> — the offline skills route locally.</li>
+      <li>Tap the orb on the Voice tab; the waveform responds.</li>
+      <li>Every settings toggle is a real consent switch in the app.</li>
+      <li>Scrolling, glass cards and transitions mirror the Compose implementation.</li>
+    </ul>
+    <p style="font-size:12px">Tip: the animated orb is the same Canvas math as
+      <span class="kbd">TyphoonOrb.kt</span> — spiral arms, specular highlight, amber eye.</p>
+  </aside>
+</div>
+
+<script>
+/* ==================================================================
+   Typhoon preview — mirrors the Compose behaviour, no dependencies.
+   ================================================================== */
+
+/* ---------- routing ---------- */
+function go(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  if (id === 'voice') setVoiceState('idle');
+}
+
+/* ---------- orb renderer (shared) ---------- */
+function makeOrb(canvas, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssSize = canvas.getBoundingClientRect().width || 260;
+  canvas.width = cssSize * dpr; canvas.height = cssSize * dpr;
+  ctx.scale(dpr, dpr);
+  const cx = cssSize / 2, cy = cssSize / 2, R = cssSize / 2;
+  let t = 0, energyTarget = opts.energy || 0, energy = energyTarget;
+
+  const palette = {
+    core: '#3bd9ff', glow: '#12b5e5', eye: '#ffc46b'
+  };
+
+  function draw() {
+    t += 0.006 + energy * 0.012;
+    energy += (energyTarget - energy) * 0.06;
+    const W = cssSize;
+    ctx.clearRect(0, 0, W, W);
+
+    /* halo */
+    const haloR = R * (1.12 + 0.14 * Math.sin(t * 1.8) + energy * 0.16);
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.3, cx, cy, haloR * 1.35);
+    halo.addColorStop(0, `rgba(18,181,229,${0.22 + energy * 0.2})`);
+    halo.addColorStop(0.5, 'rgba(18,181,229,.07)');
+    halo.addColorStop(1, 'rgba(18,181,229,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx, cy, haloR * 1.35, 0, Math.PI * 2); ctx.fill();
+
+    /* orbit ring with comet gap */
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.1);
+    const ringR = R * 0.96;
+    const sweep = ctx.createConicGradient ? ctx.createConicGradient(0, 0, 0) : null;
+    ctx.beginPath(); ctx.arc(0, 0, ringR, 0, Math.PI * 1.72);
+    ctx.strokeStyle = 'rgba(59,217,255,.55)';
+    ctx.lineWidth = R * 0.028; ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+
+    /* glass sphere */
+    const bodyR = R * 0.84 * (0.985 + 0.015 * Math.sin(t * 2.2));
+    const body = ctx.createRadialGradient(cx - bodyR * 0.34, cy - bodyR * 0.38, bodyR * 0.1, cx, cy, bodyR * 1.25);
+    body.addColorStop(0, 'rgba(59,217,255,.55)');
+    body.addColorStop(0.45, 'rgba(18,181,229,.30)');
+    body.addColorStop(1, 'rgba(7,16,28,.94)');
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.arc(cx, cy, bodyR, 0, Math.PI * 2); ctx.fill();
+
+    /* swirl arms */
+    ctx.save(); ctx.translate(cx, cy);
+    for (let arm = 0; arm < 3; arm++) {
+      const phase = arm * (Math.PI * 2 / 3) + t * 0.9;
+      ctx.beginPath();
+      for (let i = 0; i <= 42; i++) {
+        const p = i / 42;
+        const ang = phase + p * Math.PI * 1.7;
+        const r = bodyR * (0.16 + p * 0.62) * (1 - p * 0.12);
+        const x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(59,217,255,${0.34 + energy * 0.2})`;
+      ctx.lineWidth = bodyR * 0.042; ctx.lineCap = 'round'; ctx.stroke();
+    }
+    ctx.restore();
+
+    /* specular */
+    const spec = ctx.createRadialGradient(cx - bodyR * 0.36, cy - bodyR * 0.44, 0, cx - bodyR * 0.36, cy - bodyR * 0.44, bodyR * 0.45);
+    spec.addColorStop(0, 'rgba(255,255,255,.5)'); spec.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = spec;
+    ctx.beginPath(); ctx.arc(cx - bodyR * 0.36, cy - bodyR * 0.44, bodyR * 0.45, 0, Math.PI * 2); ctx.fill();
+
+    /* eye */
+    const eyeBase = bodyR * 0.115 * (1 + energy * 0.12);
+    const eyeGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, bodyR * 0.34);
+    eyeGlow.addColorStop(0, 'rgba(255,196,107,.22)'); eyeGlow.addColorStop(1, 'rgba(255,196,107,0)');
+    ctx.fillStyle = eyeGlow; ctx.beginPath(); ctx.arc(cx, cy, bodyR * 0.34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffc46b'; ctx.beginPath(); ctx.arc(cx, cy, eyeBase, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.arc(cx - eyeBase * .3, cy - eyeBase * .3, eyeBase * .32, 0, Math.PI * 2); ctx.fill();
+
+    /* rim */
+    ctx.strokeStyle = 'rgba(59,217,255,.26)'; ctx.lineWidth = R * 0.014;
+    ctx.beginPath(); ctx.arc(cx, cy, bodyR * 0.99, 0, Math.PI * 2); ctx.stroke();
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+  return { setEnergy: v => { energyTarget = v; } };
+}
+
+const mainOrb = makeOrb(document.getElementById('orb'));
+makeOrb(document.getElementById('orbMini'), { energy: 0 });
+
+/* ---------- waveform ---------- */
+(function waveform() {
+  const canvas = document.getElementById('wave');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = canvas.getBoundingClientRect().width || 340, H = 64;
+  canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+  const bars = 46, levels = new Array(bars).fill(0);
+  let active = false, level = 0;
+
+  window.setWave = (on, lvl = 0) => { active = on; level = lvl; };
+
+  function frame() {
+    levels.shift(); levels.push(active ? level : 0);
+    ctx.clearRect(0, 0, W, H);
+    const spacing = W / bars;
+    levels.forEach((amp, i) => {
+      const taper = 1 - Math.abs(i - bars / 2) / (bars / 2) * 0.45;
+      const idle = active ? 0 : (Math.sin(i * 0.5 + Date.now() / 900) * 0.05 + 0.09);
+      const h = H * 0.08 + H * 0.78 * (amp * 0.9 + idle) * taper;
+      const g = ctx.createLinearGradient(0, H / 2 - h / 2, 0, H / 2 + h / 2);
+      g.addColorStop(0, 'rgba(59,217,255,.25)');
+      g.addColorStop(.5, 'rgba(59,217,255,.9)');
+      g.addColorStop(.55, 'rgba(255,196,107,.8)');
+      g.addColorStop(1, 'rgba(59,217,255,.25)');
+      ctx.fillStyle = g;
+      const x = i * spacing + spacing / 2;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x - spacing * 0.2, H / 2 - h / 2, spacing * 0.4, h, 2) : ctx.rect(x - spacing * 0.2, H / 2 - h / 2, spacing * 0.4, h);
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ---------- voice state machine ---------- */
+const voiceStates = {
+  idle:      { pill: 'Ready',     cls: '',      hint: 'Tap the orb and speak',      energy: 0 },
+  listening: { pill: 'Listening', cls: 'amber', hint: 'Tap the orb to stop',        energy: .55 },
+  thinking:  { pill: 'Thinking',  cls: '',      hint: 'Thinking…',                  energy: .4 },
+  speaking:  { pill: 'Speaking',  cls: '',      hint: 'Tap to interrupt',           energy: .7 },
+};
+let voiceState = 'idle';
+let autoListen = true;
+let voiceTimer = null;
+
+function setVoiceState(state, text) {
+  voiceState = state;
+  document.getElementById('voicePill').textContent = '';
+  const s = voiceStates[state];
+  const pill = document.getElementById('voicePill');
+  pill.className = 'pill' + (s.cls ? ' ' + s.cls : '');
+  pill.innerHTML = '<span class="dot"></span>' + s.pill;
+  document.getElementById('voiceHint').textContent = s.hint;
+  mainOrb.setEnergy(s.energy);
+  setWave(state === 'listening' || state === 'speaking', s.energy);
+
+  const t = document.getElementById('transcript');
+  if (state === 'listening') {
+    t.innerHTML = '<div class="live" id="liveText">Listening…</div>';
+    simulateTranscript();
+  }
+}
+
+function simulateTranscript() {
+  const phrases = ['What is the weather in Kisumu?', 'Set a timer for ten minutes', 'Convert 5 kilometres to miles'];
+  const target = phrases[Math.floor(Math.random() * phrases.length)];
+  let i = 0;
+  clearInterval(voiceTimer);
+  voiceTimer = setInterval(() => {
+    const live = document.getElementById('liveText');
+    if (!live) { clearInterval(voiceTimer); return; }
+    live.textContent = target.slice(0, ++i);
+    if (i >= target.length) {
+      clearInterval(voiceTimer);
+      setVoiceState('thinking');
+      setTimeout(() => {
+        const reply = respond(target);
+        document.getElementById('transcript').innerHTML =
+          `<div class="live">${escapeHtml(target)}</div><div class="reply">${reply.html}</div>`;
+        setVoiceState('speaking');
+        setTimeout(() => {
+          setVoiceState('idle');
+          if (autoListen) setTimeout(() => setVoiceState('listening'), 500);
+        }, 2600);
+      }, 900);
+    }
+  }, 45);
+}
+
+document.getElementById('orb').addEventListener('click', () => {
+  if (voiceState === 'listening') setVoiceState('thinking');
+  else if (voiceState === 'speaking') setVoiceState('idle');
+  else setVoiceState('listening');
+});
+document.getElementById('speakBtn').addEventListener('click', () => setVoiceState('listening'));
+document.getElementById('autoBtn').addEventListener('click', e => {
+  autoListen = !autoListen;
+  e.target.textContent = 'Auto-listen ' + (autoListen ? 'on' : 'off');
+  e.target.classList.toggle('sel', autoListen);
+});
+
+/* ---------- chat logic (mirrors the offline skill router) ---------- */
+const messages = document.getElementById('messages');
+const empty = document.getElementById('emptyState');
+
+function resetChat() {
+  messages.querySelectorAll('.row, .typingrow').forEach(n => n.remove());
+  if (!document.getElementById('emptyState')) messages.prepend(empty);
+  document.getElementById('enginePill').innerHTML = '<span class="dot"></span>On-device';
+}
+document.querySelectorAll('.sugg').forEach(b => b.addEventListener('click', () => send(b.dataset.q)));
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') send(e.target.value);
+});
+document.getElementById('chatMic').addEventListener('click', () => go('voice'));
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function bubble(role, text, tool) {
+  const emptyEl = document.getElementById('emptyState');
+  if (emptyEl) emptyEl.remove();
+  const row = document.createElement('div');
+  row.className = 'row ' + (role === 'user' ? 'user' : '');
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  row.innerHTML = role === 'user'
+    ? `<div class="bubblewrap"><div class="bubble">${escapeHtml(text)}</div><div class="meta">${time}</div></div>`
+    : `<div class="avatar"><i></i></div><div class="bubblewrap"><div class="bubble">${text}</div>
+       <div class="meta">${time}${tool ? ' · <em>' + tool + '</em>' : ''}</div></div>`;
+  messages.appendChild(row);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function typing(on, tool) {
+  document.querySelectorAll('.typingrow').forEach(n => n.remove());
+  if (!on) return;
+  const row = document.createElement('div');
+  row.className = 'row typingrow';
+  row.innerHTML = `<div class="avatar"><i></i></div><div class="typing"><span></span><span></span><span></span></div>`;
+  messages.appendChild(row);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+/* Offline skills — same rules as SkillRouter.kt, simplified for the demo. */
+function respond(text) {
+  const q = text.toLowerCase();
+  let m;
+
+  if ((m = q.match(/timer.*?(\d+)\s*(minute|min|hour|second)/)) || (m = q.match(/(\d+)\s*(minute|min|hour|second)s?.*timer/))) {
+    const n = +m[1], unit = m[2].startsWith('h') ? n * 60 : m[2].startsWith('s') ? n / 60 : n;
+    return { tool: 'set_timer', html: `⏱️ <b>Timer set for ${n} ${m[2]}${n > 1 ? 's' : ''}.</b>\nIt will ring even if you leave this screen.` };
+  }
+
+  if ((m = q.match(/convert\s+([\d.]+)\s*(\w+)\s*(?:to|in)\s*(\w+)/))) {
+    const value = +m[1], from = m[2], to = m[3];
+    const table = { km: 1000, m: 1, cm: .01, mi: 1609.344, mile: 1609.344, miles: 1609.344, ft: .3048, inch: .0254, in: .0254 };
+    if (table[from] && table[to]) {
+      const out = (value * table[from] / table[to]).toFixed(4).replace(/\.?0+$/, '');
+      return { tool: 'convert_units', html: `${value} ${from} → <b>${out} ${to}</b>` };
+    }
+    if ((from === 'kg' && ['lb', 'lbs', 'pounds'].includes(to)) || (from === 'celsius' && to === 'fahrenheit')) {
+      const out = from === 'kg' ? (value * 2.20462).toFixed(4).replace(/\.?0+$/, '') : (value * 9 / 5 + 32);
+      return { tool: 'convert_units', html: `${value} ${from} → <b>${out} ${to}</b>` };
+    }
+  }
+
+  if (/weather/.test(q)) {
+    return { tool: 'get_weather', html: `🌤️ <b>Kisumu</b> · 27°C · partly cloudy\nFeels like 29°C · Humidity 64% · Wind 11 km/h\nToday 19–28°C · 20% rain\n\n<i>Source: Open-Meteo</i>` };
+  }
+
+  if (/battery|device status/.test(q)) {
+    return { tool: 'device_status', html: `🔋 <b>Battery</b> 82% · charging\n💾 <b>Storage</b> 41.2 GB free / 128 GB\n📶 <b>Network</b> Wi-Fi (Home)\n📱 <b>Device</b> Pixel · Android 15` };
+  }
+
+  if (/remind me/.test(q)) {
+    return { tool: 'create_reminder', html: `🔔 <b>Reminder</b> · Call the dentist · Tomorrow 09:00\nI'll notify you even if Typhoon is closed.` };
+  }
+
+  if (/note/.test(q)) {
+    return { tool: 'manage_notes', html: `📝 <b>Saved note</b>\nBuy milk and bread` };
+  }
+
+  if (/^(hi|hello|hey)\b/.test(q)) {
+    return { tool: null, html: `Hello. I'm running on-device right now, so I can help with timers, reminders, notes, maths, conversions and device info. For open-ended questions, connect me to the cloud in Settings.` };
+  }
+
+  if (/what can you do|help/.test(q)) {
+    return { tool: null, html: `Offline I can set timers and alarms, create reminders and notes, run calculations, convert units, report battery and storage, open apps and search the web when you're connected.\n\nWith cloud AI enabled I can also reason through long questions, read documents and describe images.` };
+  }
+
+  return { tool: null, html: `I'd need the cloud model to reason through that — it's switched off in this preview. Everything you see here runs locally, just like the app does offline.\n\nTry a timer, a conversion, "what's my battery", or "remind me to call the dentist tomorrow at 9".` };
+}
+
+function send(raw) {
+  const text = (raw || '').trim();
+  if (!text) return;
+  document.getElementById('chatInput').value = '';
+  bubble('user', text);
+  typing(true);
+  setTimeout(() => {
+    typing(false);
+    const r = respond(text);
+    if (r.tool) document.getElementById('enginePill').innerHTML = '<span class="dot"></span>On-device';
+    bubble('assistant', r.html, r.tool);
+  }, 850 + Math.random() * 500);
+}
+
+/* ---------- vision demo ---------- */
+const visionCopy = {
+  code: { icon: '▦', title: 'Scan a code', body: 'Open the camera for a live scan, or pick an image from your gallery.' },
+  text: { icon: 'T↔', title: 'Extract text', body: 'Point at a document, sign or receipt. Text is recognised locally, never uploaded by default.' },
+  doc:  { icon: '📄', title: 'Read a document', body: 'PDFs and plain text are parsed on-device. Then ask Typhoon to summarise or question it.' }
+};
+document.querySelectorAll('[data-vmode]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-vmode]').forEach(x => x.classList.toggle('sel', x === b));
+  const c = visionCopy[b.dataset.vmode];
+  document.getElementById('visionIcon').textContent = c.icon;
+  document.getElementById('visionTitle').textContent = c.title;
+  document.getElementById('visionBody').textContent = c.body;
+  document.getElementById('visionResult').innerHTML = '';
+}));
+
+function fakeScan() {
+  const res = document.getElementById('visionResult');
+  res.innerHTML = `<div class="section">Result</div>
+    <div class="card" style="padding:18px 16px">
+      <div style="font-size:11px;color:var(--cyclone-300);font-weight:700;letter-spacing:.4px">QR CODE</div>
+      <div style="font-size:13.5px;margin:8px 0 14px;word-break:break-all">https://typhoon.ai/download</div>
+      <div style="display:flex;gap:8px"><button class="chip sel">Copy</button><button class="chip">Open</button><button class="chip" onclick="this.closest('.card').nextElementSibling?.remove()">Clear</button></div>
+    </div>`;
+}
+
+/* ---------- memory toggle ---------- */
+function toggleMemory(el) {
+  el.classList.toggle('on');
+  document.getElementById('memSub').textContent = el.classList.contains('on')
+    ? 'On — Typhoon remembers preferences you state'
+    : 'Off — nothing is stored';
+}
+
+/* ---------- boot ---------- */
+document.getElementById('chatInput').focus();
+</script>
+</body>
+</html>

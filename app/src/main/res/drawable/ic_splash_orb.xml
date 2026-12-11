@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Animated splash icon: same orb, tighter safe-zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FF3BD9FF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:fillColor="#2212B5E5"
+        android:pathData="M54,30 a24,24 0 1,1 -0.1,0 z" />
+    <path
+        android:strokeColor="#FFFFC46B"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M54,40 C61,41 64,48 60,53 C56,58 48,57 46,52 C44,47 48,42 54,43" />
+</vector>

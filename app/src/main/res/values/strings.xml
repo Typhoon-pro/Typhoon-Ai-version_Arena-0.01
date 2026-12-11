@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Typhoon</string>
+    <string name="app_tagline">Your calm, capable AI assistant</string>
+    <string name="tile_label">Talk to Typhoon</string>
+
+    <!-- Navigation -->
+    <string name="nav_chat">Chat</string>
+    <string name="nav_voice">Voice</string>
+    <string name="nav_vision">Vision</string>
+    <string name="nav_memory">Memory</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Chat -->
+    <string name="chat_hint">Ask Typhoon anything…</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_empty_title">Typhoon is listening</string>
+    <string name="chat_empty_body">Try “What’s the weather in Kisumu?”, “Set a timer for 10 minutes” or “Summarize my day”.</string>
+    <string name="chat_typing">Typhoon is thinking…</string>
+    <string name="chat_new">New conversation</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_copied">Copied to clipboard</string>
+
+    <!-- Voice -->
+    <string name="voice_title">Voice</string>
+    <string name="voice_idle">Tap the orb and speak</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_thinking">Thinking…</string>
+    <string name="voice_speaking">Speaking…</string>
+    <string name="voice_tap_to_stop">Tap to stop</string>
+    <string name="voice_wake_word">Wake word “Hey Typhoon”</string>
+    <string name="voice_unavailable">Speech recognition is unavailable — type instead.</string>
+
+    <!-- Permissions -->
+    <string name="permission_mic_title">Microphone access</string>
+    <string name="permission_mic_body">Typhoon needs your microphone to hear “Hey Typhoon” and your questions. Audio is processed on-device whenever possible.</string>
+    <string name="permission_camera_title">Camera access</string>
+    <string name="permission_camera_body">Used only when you choose to scan a QR code, read a document or describe a scene.</string>
+    <string name="permission_denied">Permission denied. You can enable it later in Settings.</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="permission_not_now">Not now</string>
+
+    <!-- Sensitive action confirmation -->
+    <string name="confirm_title">Confirm action</string>
+    <string name="confirm_call">Typhoon wants to call %1$s.</string>
+    <string name="confirm_sms">Typhoon wants to send an SMS to %1$s.</string>
+    <string name="confirm_send">Confirm</string>
+    <string name="confirm_cancel">Cancel</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_backend">AI engine</string>
+    <string name="settings_api_key">API key</string>
+    <string name="settings_api_key_hint">Paste your Gemini API key</string>
+    <string name="settings_api_key_saved">Key stored encrypted on this device</string>
+    <string name="settings_privacy">Privacy &amp; memory</string>
+    <string name="settings_memory_enabled">Remember preferences</string>
+    <string name="settings_offline_only">Offline mode (no cloud calls)</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_about">About Typhoon</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_clear_memory">Erase all memory</string>
+    <string name="settings_erase_confirm">This permanently deletes every saved conversation and memory on this device.</string>
+    <string name="settings_notification_access">Notification access</string>
+    <string name="settings_update_check">Check for updates</string>
+
+    <!-- Memory -->
+    <string name="memory_title">Memory</string>
+    <string name="memory_empty">Nothing saved yet. Typhoon only remembers what you allow.</string>
+    <string name="memory_delete">Forget</string>
+
+    <!-- Vision -->
+    <string name="vision_title">Vision</string>
+    <string name="vision_scan_qr">Scan QR code</string>
+    <string name="vision_read_text">Read text</string>
+    <string name="vision_describe">Describe scene</string>
+    <string name="vision_pick_document">Pick a document</string>
+    <string name="vision_camera_hint">Point at a QR code, document or object</string>
+
+    <!-- Common -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_close">Close</string>
+    <string name="common_save">Save</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_error">Something went wrong</string>
+    <string name="common_offline">You’re offline — using on-device skills.</string>
+    <string name="common_need_consent">Typhoon needs your permission first.</string>
+
+    <!-- Notifications -->
+    <string name="notif_wake_channel">Wake word</string>
+    <string name="notif_wake_channel_desc">Keeps “Hey Typhoon” available in the background.</string>
+    <string name="notif_wake_title">Typhoon is ready</string>
+    <string name="notif_wake_body">Say “Hey Typhoon” or tap to talk.</string>
+    <string name="notif_reminder_channel">Reminders</string>
+    <string name="notif_reminder_channel_desc">Reminders you create with Typhoon.</string>
+
+    <!-- Assistant personality (used as system prompt name) -->
+    <string name="assistant_name">Typhoon</string>
+</resources>

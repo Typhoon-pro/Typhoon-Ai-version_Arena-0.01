@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تايفون</string>
+    <string name="nav_chat">محادثة</string>
+    <string name="nav_voice">صوت</string>
+    <string name="nav_vision">رؤية</string>
+    <string name="nav_memory">ذاكرة</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="chat_empty_title">تايفون يستمع</string>
+    <string name="voice_listening">يستمع…</string>
+    <string name="voice_thinking">يفكر…</string>
+    <string name="voice_speaking">يتحدث…</string>
+    <string name="confirm_send">تأكيد</string>
+    <string name="confirm_cancel">إلغاء</string>
+</resources>
